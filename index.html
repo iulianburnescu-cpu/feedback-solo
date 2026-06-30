@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLO — Feedback & Team Health Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#FEDA00; --yellow-soft:#FFF3B8; --yellow-wash:#FFFBE6;
+    --black:#161616; --white:#FFFFFF;
+    --cream:#FAF6EC; --cream-card:#FFFDF7;
+    --n-lighter:#E9E4D6; --n-line:#EDE8DC; --n-dark:#6B6453;
+    --green:#027A48; --red:#B42318;
+    --font:'GT Walsheim','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --maxw:780px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);color:var(--black);background:var(--cream);line-height:1.5;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--yellow);color:var(--black)}
+
+  /* NAV + PROGRESS */
+  .nav{position:fixed;top:0;left:0;right:0;background:var(--white);
+    border-bottom:1px solid var(--n-lighter);z-index:100}
+  .nav-inner{height:64px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;max-width:1100px;margin:0 auto}
+  .nav-logo img{display:block}
+  .nav-meta{display:flex;align-items:center;gap:16px}
+  .nav-tag{font-size:13px;color:var(--n-dark);font-weight:500}
+  .nav-count{font-size:13px;font-weight:700;color:var(--black);background:var(--yellow-wash);
+    border:1px solid var(--yellow-soft);padding:6px 12px;border-radius:9999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .progress-track{height:3px;background:var(--n-lighter)}
+  .progress-bar{height:100%;width:0;background:var(--yellow);transition:width .35s ease}
+  @media(max-width:600px){.nav-tag{display:none}}
+
+  /* HERO — warm wash */
+  .hero{position:relative;padding:128px 24px 48px;text-align:center;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-2;
+    background:radial-gradient(120% 90% at 50% -10%, var(--yellow-wash) 0%, var(--cream) 55%)}
+  .hero::after{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);
+    width:560px;height:360px;z-index:-1;border-radius:50%;
+    background:radial-gradient(circle, rgba(254,218,0,.28), transparent 68%);filter:blur(20px)}
+  .hero-inner{max-width:var(--maxw);margin:0 auto;opacity:0;transform:translateY(16px);animation:rise .7s .05s forwards}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--black);background:var(--white);border:1px solid var(--yellow-soft);
+    padding:7px 14px;border-radius:9999px;margin-bottom:24px;box-shadow:0 2px 10px rgba(254,218,0,.18)}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--yellow)}
+  .hero h1{font-size:54px;font-weight:800;line-height:1.04;letter-spacing:-.03em}
+  .hero h1 .mark{position:relative;white-space:nowrap}
+  .hero h1 .mark::after{content:"";position:absolute;left:-3px;right:-3px;bottom:5px;height:40%;
+    background:var(--yellow);z-index:-1;border-radius:3px;transform:rotate(-.8deg)}
+  .hero p{font-size:19px;color:var(--n-dark);margin-top:22px;max-width:560px;margin-left:auto;margin-right:auto}
+  .hero .meta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .pill-info{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    padding:8px 16px;border-radius:9999px;border:1px solid var(--n-lighter);background:var(--white);color:var(--black)}
+  .pill-info.green{color:var(--green);border-color:#A6F4C5;background:#ECFDF3}
+  @media(max-width:768px){.hero h1{font-size:37px}.hero{padding:104px 20px 32px}.hero p{font-size:17px}}
+
+  /* CONTAINER */
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:8px 24px 96px}
+  @media(max-width:768px){.wrap{padding:8px 16px 56px}}
+
+  /* SECTION CARD — warm, yellow left accent (SOLO highlighted-card) */
+  .section{background:var(--cream-card);border:1px solid var(--n-lighter);
+    border-left:4px solid var(--yellow);border-radius:18px;padding:34px;margin-bottom:20px;
+    box-shadow:0 4px 18px rgba(22,22,22,.04);
+    opacity:0;transform:translateY(20px);animation:rise .6s forwards}
+  @media(max-width:768px){.section{padding:24px 20px;border-radius:14px}}
+  .section-head{display:flex;align-items:center;gap:14px}
+  .section-ico{flex:0 0 46px;width:46px;height:46px;border-radius:14px;
+    background:var(--yellow-wash);border:1px solid var(--yellow-soft);
+    display:flex;align-items:center;justify-content:center;color:var(--black)}
+  .section-titles{display:flex;flex-direction:column}
+  .section-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--n-dark)}
+  .section-head h2{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .section-sub{color:var(--n-dark);font-size:15px;margin:14px 0 22px;padding-left:60px}
+  @media(max-width:600px){.section-sub{padding-left:0}}
+
+  /* QUESTION */
+  .q{padding:22px 0;border-top:1px solid var(--n-line)}
+  .q:first-of-type{border-top:none;padding-top:6px}
+  .q-text{font-size:16.5px;font-weight:500;margin-bottom:16px;line-height:1.45}
+  .q-text .req{color:var(--red);margin-left:3px;font-weight:700}
+
+  /* RATING SCALE */
+  .scale{display:flex;gap:8px}
+  .scale .opt{position:relative;flex:1}
+  .scale input{position:absolute;opacity:0;width:0;height:0}
+  .scale label{display:block;text-align:center;cursor:pointer;
+    border:1.5px solid var(--n-lighter);border-radius:14px;padding:16px 4px;
+    font-weight:700;font-size:17px;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;
+    background:var(--white);user-select:none;color:var(--black)}
+  .scale label:hover{border-color:var(--black);transform:translateY(-2px)}
+  .scale input:checked+label{background:var(--yellow);border-color:var(--yellow);
+    box-shadow:0 6px 16px rgba(254,218,0,.45);transform:translateY(-2px)}
+  .scale input:focus-visible+label{box-shadow:0 0 0 3px rgba(22,22,22,.18)}
+  .scale-ends{display:flex;justify-content:space-between;margin-top:10px;
+    font-size:12px;color:var(--n-dark);font-weight:500}
+  @media(max-width:480px){.scale label{padding:14px 2px;font-size:15px;border-radius:12px}}
+
+  /* TEXTAREA */
+  textarea{width:100%;border:1.5px solid var(--n-lighter);border-radius:12px;
+    padding:15px;font-family:var(--font);font-size:16px;color:var(--black);
+    resize:vertical;min-height:96px;line-height:1.55;background:var(--white);transition:border-color .15s,box-shadow .15s}
+  textarea::placeholder{color:#B0A993}
+  textarea:focus{outline:none;border-color:var(--black);box-shadow:0 0 0 3px rgba(22,22,22,.08)}
+  textarea.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(180,35,24,.10)}
+
+  /* BUTTON */
+  .btn{display:inline-flex;align-items:center;gap:12px;border:none;cursor:pointer;
+    font-family:var(--font);font-weight:600;font-size:17px;padding:16px 14px 16px 28px;
+    border-radius:9999px;background:var(--yellow);color:var(--black);transition:transform .12s,filter .15s;
+    box-shadow:0 10px 26px rgba(254,218,0,.4)}
+  .btn:hover{transform:translateY(-2px);filter:brightness(.97)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-arrow{width:34px;height:34px;border-radius:9999px;background:var(--black);
+    display:flex;align-items:center;justify-content:center;transition:transform .15s}
+  .btn:hover .btn-arrow{transform:translate(2px,-2px)}
+  .submit-row{text-align:center;margin-top:12px}
+  .submit-note{font-size:13px;color:var(--n-dark);margin-top:16px}
+
+  /* FORM ERROR */
+  .form-error{display:none;align-items:center;gap:10px;background:#FEF3F2;color:var(--red);
+    border:1px solid #FDA29B;border-radius:12px;padding:14px 18px;font-size:14px;font-weight:600;margin-bottom:20px}
+  .form-error.show{display:flex}
+
+  /* THANK YOU */
+  .thanks{display:none;text-align:center;padding:140px 24px 90px;max-width:560px;margin:0 auto}
+  .thanks.show{display:block;animation:rise .6s forwards}
+  .thanks .check{width:84px;height:84px;border-radius:9999px;background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 28px;
+    box-shadow:0 12px 32px rgba(254,218,0,.45)}
+  .thanks h2{font-size:38px;font-weight:800;margin-bottom:14px;letter-spacing:-.02em}
+  .thanks p{color:var(--n-dark);font-size:18px}
+
+  /* FOOTER */
+  footer{background:var(--black);padding:48px 24px;text-align:center}
+  footer img{height:28px;filter:brightness(0) invert(1);margin-bottom:14px}
+  footer p{color:#8A8A8A;font-size:13px}
+
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <img src="https://cdn.prod.website-files.com/682c95469694ffafbf019863/696fb505d804dec22da678d9_negru%20transparent%20(3).webp" alt="SOLO" height="30">
+    </a>
+    <div class="nav-meta">
+      <span class="nav-tag">Feedback & Team Health</span>
+      <span class="nav-count" id="navCount">0 / 38</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</nav>
+
+<!-- ===== FORM ===== -->
+<div id="formView">
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow"><span class="dot"></span>Sondaj intern · echipa SOLO</span>
+      <h1>Cât de ușor e să fii <span class="mark">sincer</span> în echipa SOLO?</h1>
+      <p>Răspunsurile tale ne arată unde stăm cu feedback-ul și încrederea — și ce schimbăm de acum. Durează ~6 minute.</p>
+      <div class="meta-row">
+        <span class="pill-info green">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Complet anonim
+        </span>
+        <span class="pill-info">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          ~6 minute
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <form id="survey" class="wrap" novalidate>
+    <div class="form-error" id="formError">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span id="formErrorText">Te rugăm completează toate întrebările înainte de a trimite.</span>
+    </div>
+    <div id="sections"></div>
+
+    <div class="submit-row">
+      <button type="submit" class="btn" id="submitBtn">
+        Trimite răspunsurile
+        <span class="btn-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </span>
+      </button>
+      <p class="submit-note">Anonim · toate întrebările sunt obligatorii · se trimite o singură dată</p>
+    </div>
+  </form>
+</div>
+
+<!-- ===== THANK YOU ===== -->
+<div class="thanks" id="thanksView">
+  <div class="check">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#161616" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>Mulțumim!</h2>
+  <p>Răspunsul tău a fost înregistrat anonim. Discutăm rezultatele împreună, ca echipă.</p>
+</div>
+
+<footer>
+  <img src="https://cdn.prod.website-files.com/682c95469694ffafbf019863/696fb505d804dec22da678d9_negru%20transparent%20(3).webp" alt="SOLO">
+  <p>Sondaj intern SOLO · răspunsuri anonime</p>
+</footer>
+
+<script>
+/* ====== CONFIG ======
+   Lipește aici URL-ul Web App din Google Apps Script (vezi SETUP.md).
+   Cât timp e gol, formularul rulează în mod test (afișează datele în consolă). */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZKNFaKcr4mnFf8SO-ppRi9PRVLrX8wT7SapNQWttSjG5F3MQAMzUGkFPemTFLo0g/exec";
+
+/* iconuri line-art per secțiune */
+const ICONS = {
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><polyline points="9 11.5 11 13.5 15 9.5"/>',
+  chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.8"/><path d="M16 3.2a4 4 0 0 1 0 7.6"/>',
+  loop:'<polyline points="21 4 21 9 16 9"/><polyline points="3 20 3 15 8 15"/><path d="M5 9a7 7 0 0 1 12-2.3L21 9M3 15l4 2.3A7 7 0 0 0 19 15"/>',
+  send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>'
+};
+
+/* ====== STRUCTURA CHESTIONARULUI ====== */
+const ratingSections = [
+  { n:1, icon:'shield', title:"Psychological Safety", sub:"Cât de sigur te simți să fii sincer în echipă.", key:"ps", questions:[
+    "Mă simt confortabil să spun când nu sunt de acord cu o decizie.",
+    "Pot recunoaște că am greșit fără să-mi fie teamă de consecințe.",
+    "Pot cere ajutor atunci când am nevoie.",
+    "În echipa mea, opiniile diferite sunt ascultate cu respect.",
+    "Simt că pot ridica probleme dificile fără să fiu judecat."
+  ]},
+  { n:2, icon:'chat', title:"Feedback", sub:"Cum circulă feedback-ul, în ambele sensuri.", key:"fb", questions:[
+    "Primesc feedback suficient de des.",
+    "Feedback-ul pe care îl primesc este specific și mă ajută să mă dezvolt.",
+    "Mă simt confortabil să ofer feedback colegilor mei.",
+    "În echipa mea, feedback-ul este oferit la momentul potrivit, nu prea târziu.",
+    "După ce ofer feedback, simt că este ascultat și luat în considerare."
+  ]},
+  { n:3, icon:'users', title:"Echipa", sub:"Cum funcționează lucrurile între voi, ca grup.", key:"ec", questions:[
+    "Avem conversații deschise despre ceea ce nu funcționează.",
+    "Ne oferim feedback fără să așteptăm evaluările de performanță.",
+    "Atunci când apare un conflict, îl discutăm direct.",
+    "În echipa mea oamenii au încredere unii în alții.",
+    "În general, colaborăm bine chiar și atunci când avem opinii diferite."
+  ]},
+  { n:4, icon:'loop', title:"Action & Learning", sub:"Ce facem efectiv cu feedback-ul primit.", key:"al", questions:[
+    "După retro-uri sau feedback, chiar schimbăm ceva.",
+    "Învățăm din greșeli, fără să căutăm vinovați.",
+    "Înțeleg ce acțiuni au rezultat în urma ultimului feedback oferit echipei.",
+    "Simt că feedback-ul contribuie la îmbunătățirea modului nostru de lucru."
+  ]}
+];
+
+const giveSection = { n:6, icon:'send', title:"Când oferi feedback", sub:"Ce trăiești tu, personal, în momentul în care oferi feedback.", key:"gf", questions:[
+    "Înainte să ofer feedback dificil, simt tensiune sau disconfort.",
+    "Când ofer feedback, îmi este teamă că persoana cealaltă îl va lua personal.",
+    "Uneori evit să ofer feedback pentru că nu vreau să stric relația cu persoana respectivă.",
+    "Uneori evit să ofer feedback pentru că nu sunt sigur că este „locul meu” să spun ceva.",
+    "Uneori evit să ofer feedback pentru că nu știu cum să îl formulez fără să par critic.",
+    "Uneori evit să ofer feedback pentru că mă gândesc că oricum nu se va schimba nimic.",
+    "Îmi este mai greu să ofer feedback unei persoane cu care am o relație apropiată.",
+    "Îmi este mai greu să ofer feedback unei persoane mai senior decât mine.",
+    "Îmi este mai greu să ofer feedback când nu știu dacă persoana este deschisă să îl primească.",
+    "Când ofer feedback, mă gândesc mult la cum va reacționa persoana cealaltă.",
+    "După ce ofer feedback, mă întreb uneori dacă am spus lucrurile greșit.",
+    "După ce ofer feedback, mă simt mai bine dacă persoana cealaltă ascultă fără să se apere imediat.",
+    "Mă simt mai confortabil să ofer feedback atunci când există un cadru clar pentru asta, cum ar fi un 1:1 sau o ședință dedicată feedback-ului.",
+    "Mă simt mai confortabil să ofer feedback atunci când știu că și eu pot primi feedback de la persoana respectivă.",
+    "Mă simt încurajat să ofer feedback pe viitor atunci când văd că feedback-ul meu este luat în serios."
+  ]};
+
+const openSection = {
+  n:5, icon:'pen', title:"Întrebări libere", sub:"Despre ce te oprește și ce te ajută când vine vorba de feedback.", key:"free",
+  questions:[
+    "Ce te face, cel mai des, să eviți să oferi feedback?",
+    "Care este o situație în care ai fi vrut să oferi feedback, dar ai ales să nu o faci? Ce te-a oprit?",
+    "Ce simți de obicei înainte să dai feedback dificil?",
+    "Când primești feedback, ce te ajută să îl primești bine?"
+  ]
+};
+
+/* ====== RANDARE ====== */
+const ENDS = ['Dezacord total','Acord total'];
+function iconSvg(name){ return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`; }
+function head(sec){ return `<div class="section-head"><div class="section-ico">${iconSvg(sec.icon)}</div><div class="section-titles"><span class="section-kicker">Secțiunea ${sec.n}</span><h2>${sec.title}</h2></div></div><p class="section-sub">${sec.sub}</p>`; }
+function scaleHTML(name){
+  let s = '<div class="scale">';
+  for(let i=1;i<=5;i++){ s += `<div class="opt"><input type="radio" name="${name}" id="${name}_${i}" value="${i}"><label for="${name}_${i}">${i}</label></div>`; }
+  return s + '</div><div class="scale-ends"><span>1 — '+ENDS[0]+'</span><span>'+ENDS[1]+' — 5</span></div>';
+}
+function ratingSectionHTML(sec){
+  let h = `<div class="section">${head(sec)}`;
+  sec.questions.forEach((q,i)=> h += `<div class="q"><div class="q-text">${q}<span class="req">*</span></div>${scaleHTML(sec.key+'_'+(i+1))}</div>`);
+  return h + '</div>';
+}
+function openSectionHTML(sec){
+  let h = `<div class="section">${head(sec)}`;
+  sec.questions.forEach((q,i)=> h += `<div class="q"><div class="q-text">${q}<span class="req">*</span></div><textarea name="${sec.key}_${i+1}" data-req="1" placeholder="Scrie răspunsul tău aici…"></textarea></div>`);
+  return h + '</div>';
+}
+
+const root = document.getElementById('sections');
+let html = '';
+ratingSections.forEach(s=> html += ratingSectionHTML(s));
+html += openSectionHTML(openSection);
+html += ratingSectionHTML(giveSection);
+root.innerHTML = html;
+document.querySelectorAll('.section').forEach((el,i)=>{ el.style.animationDelay=(0.05*i)+'s'; });
+
+/* ====== CÂMPURI OBLIGATORII ====== */
+function requiredRatings(){
+  const names=[];
+  [...ratingSections, giveSection].forEach(s=> s.questions.forEach((q,i)=> names.push(s.key+'_'+(i+1))));
+  return names;
+}
+const REQ_RATINGS = requiredRatings();                                       // 34
+const REQ_TEXT = Array.from(document.querySelectorAll('textarea[data-req]')); // 4
+const TOTAL_REQ = REQ_RATINGS.length + REQ_TEXT.length;                      // 38
+
+/* ====== PROGRES LIVE ====== */
+function answeredCount(){
+  let n=0;
+  REQ_RATINGS.forEach(name=>{ if(document.querySelector(`input[name="${name}"]:checked`)) n++; });
+  REQ_TEXT.forEach(t=>{ if(t.value.trim()) n++; });
+  return n;
+}
+function updateProgress(){
+  const n=answeredCount();
+  document.getElementById('progressBar').style.width=(n/TOTAL_REQ*100)+'%';
+  document.getElementById('navCount').textContent=n+' / '+TOTAL_REQ;
+}
+document.addEventListener('change',()=>updateProgress());
+document.addEventListener('input',e=>{ if(e.target.tagName==='TEXTAREA'){ e.target.classList.remove('invalid'); updateProgress(); } });
+
+/* ====== TRIMITERE ====== */
+const form=document.getElementById('survey');
+const errBox=document.getElementById('formError');
+const errText=document.getElementById('formErrorText');
+const btn=document.getElementById('submitBtn');
+
+form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  const missingRating = REQ_RATINGS.filter(n=> !document.querySelector(`input[name="${n}"]:checked`));
+  const missingText = REQ_TEXT.filter(t=> !t.value.trim());
+
+  if(missingRating.length || missingText.length){
+    missingText.forEach(t=> t.classList.add('invalid'));
+    const total=missingRating.length+missingText.length;
+    errText.textContent = `Mai ai ${total} ${total===1?'întrebare':'întrebări'} de completat. Toate sunt obligatorii.`;
+    errBox.classList.add('show');
+    let target=null;
+    if(missingRating.length){ const el=document.querySelector(`input[name="${missingRating[0]}"]`); if(el) target=el.closest('.q'); }
+    if(!target && missingText.length) target=missingText[0].closest('.q');
+    if(target) target.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  errBox.classList.remove('show');
+
+  const data={ submitted_at:new Date().toISOString() };
+  new FormData(form).forEach((v,k)=> data[k]=v);
+
+  btn.disabled=true;
+  function done(){
+    document.getElementById('formView').style.display='none';
+    document.getElementById('thanksView').classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(!SCRIPT_URL){ console.log('MOD TEST — niciun SCRIPT_URL configurat. Răspunsuri:',data); done(); return; }
+  fetch(SCRIPT_URL,{ method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(data) })
+    .then(()=>done()).catch(()=>done());
+});
+
+updateProgress();
+</script>
+</body>
+</html>
